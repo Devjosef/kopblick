@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=42", "wheel", "pybind11>=2.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kopblick"
+version = "1.0.0"
+description = "Open-core simulation engine for housing cost and risk modeling"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[tool.setuptools]
+py-modules = ["main", "database", "data_validation"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

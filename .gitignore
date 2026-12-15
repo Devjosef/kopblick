@@ -1,0 +1,27 @@
+# Virtuella miljöer och byggartefakter
+venv/
+.venv/
+build/
+*.so
+*.o
+*.a
+*.egg-info/
+dist/
+
+# Python-cache och testartefakter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Lokala databaser och kördata
+*.db
+*.sqlite
+*.sqlite3
+analytics.db
+
+# Miljövariabler och OS-filer
+.env
+.env.*
+!.env.example
+.DS_Store
