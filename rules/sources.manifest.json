@@ -1,0 +1,8 @@
+{
+  "rules/se-2026.json": "f9b7fa2bea79c79bae810c95b0f492713c3a3bb900f627613ee1f350b1784bd0",
+  "rules/sources/scb-kommunalskatt-2026/2026-11-20.html": "a608a44a4c867091faac15a2c7dafe38144ee8d491521e8a20a143f5310e23f8",
+  "rules/sources/sfs-2026-1028/2026-11-20.html": "473e96d32158b981ea8a21f707fc3a7adeb134597b2abbf231a271f5d5c49281",
+  "rules/sources/sfs-2026-226/2026-11-20.html": "95346a38ef91dfc0f72fc7adb0feea87411bdd970287193ae004ecd6d20f27d5",
+  "rules/sources/skv-belopp-och-procent-2026/2026-11-20.html": "2e41e3113b258420488330b7dc5ceb6da616764b0e209b5912add240db591727",
+  "rules/sources/skv-ranteavdrag-2026/2026-11-20.html": "b02eee0130bddd154358f19605c3893c21e39cda8c0d3cc142e54ce617d42c31"
+}
