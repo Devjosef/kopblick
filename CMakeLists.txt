@@ -31,5 +31,5 @@ set_target_properties(koapblick_core PROPERTIES
 if(MSVC)
     target_compile_options(koapblick_core PRIVATE /O2 /std:c++20)
 else()
-    target_compile_options(koapblick_core PRIVATE -O3 -march=native -std=c++20)
+    target_compile_options(koapblick_core PRIVATE -O3 -std=c++20)
 endif()
