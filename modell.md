@@ -12,7 +12,7 @@ Genom simulering skattas hur ofta månadskostnaden ryms inom hushållets budget 
 
 - **Framtida ränta:** Modelleras med normalfördelning kring nuvarande ränta med ett svagt uppåtriktat påslag, spridning och golv mot negativa räntor.
 - **Månadsavgiftens driftinflation:** Simuleras som årlig procentuell förändring inom ett angivet intervall.
-- **Schablonvärden och regler:** Driftsandel av månadsavgift, låneförnyelseandel, skattesatser, ränteavdrag, amorteringskrav (från 1 april 2026) och KALP-normer hämtas från regelkonfiguration (`rules/se-2026.json`) och C++-kärnan (`algoritm.cpp`, `bindings.cpp`).
+- **Schablonvärden och regler:** Driftsandel av månadsavgift, låneförnyelseandel, skattesatser, ränteavdrag och amorteringskrav utgår från regelkonfiguration (`rules/se-2026.json`) och C++-kärnan (`algoritm.cpp`, `bindings.cpp`). De fält som är exponerade på `core.Config()` (inklusive brytpunkter, PBB och ränteavdragsparametrar) valideras i `test/test_rules_2026.py`, medan övriga parametrar i `model_defaults` (som `kommunalskatt` och KALP-normer) ännu inte är fullt exponerade på `Config`.
 
 ## Utfallsmått och risknivåer
 
@@ -22,4 +22,4 @@ Utifrån sannolikhet och marginal klassificeras utfallet i risknivåerna `Low`, 
 
 ## Avgränsningar
 
-Modellen bygger på antaganden och schablonvärden och är avsedd som beslutsstöd. Inte som finansiell eller juridisk rådgivning eller en garanti.
+Modellen bygger på antaganden, schablonvärden och medvetna förenklingar i koden (till exempel sätts `jobbskatteavdrag` för `66+` till `0.0`, medan `calculate_grundavdrag_over_66` för låntagare `66+` finns implementerat i `algoritm.cpp` och är synkat i `rules/se-2026.json`). Den är avsedd som beslutsstöd – inte som finansiell eller juridisk rådgivning eller en garanti.

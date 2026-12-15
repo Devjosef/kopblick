@@ -1,4 +1,3 @@
-cat <<'EOF' > README.md
 # Köpblick – En rakare riskkalkyl för bostadsrätt
 
 Köpblick hjälper dig att se hur stor månadskostnaden för en bostadsrätt kan bli. Och hur stor risk det finns att den blir för hög för din hushållsbudget.
@@ -21,17 +20,17 @@ I stället för att bara visa ett snittscenario simulerar Köpblick tänkbara fr
 
 - **C++-kärna (`algoritm.cpp`, `bindings.cpp`):** Exponeras mot Python via `pybind11` och simulerar månadskostnader, amortering, skatter/ränteavdrag, KALP-marginaler och risknivå.
 - **Backend & rapport (`main.py`, `pdf_engine.py`, `chart_engine.py`, `static/`):** FastAPI-API, PDF-generering och webbgränssnitt.
-- **Regler (`rules/`):** Bland annat `rules/se-2026.json`.
+- **Regler (`rules/`):** `rules/se-2026.json`, `rules/sources.manifest.json` och `scripts/check_sources.py` för regelparitet och hash-bevakning.
 
 ## Kom igång och testa
 
 ```bash
 pip install -e .
-pytest test/
+PYTHONPATH=build pytest
+python3 scripts/check_sources.py
 ./test/run_tests
 ./kopblick
 ```
-
 ## Docker
 
 Projektet har en flerstegs-`dockerfile` (Python 3.13-slim) som bygger C++-modulen `koapblick_core` med `cmake` och `pybind11` och startar FastAPI-tjänsten (`main:app`) på port `8000`.
@@ -46,7 +45,7 @@ docker stop kopblick-test
 
 Inga personuppgifter (namn, e-post, IP-adress, användar-ID eller inloggning) samlas in. Avidentifierade simuleringsparametrar och utfall kan sparas i `analytics.db` för aggregerad statistik och rensas löpande/månatligen (äldre än 90 dagar eller utanför gränsvärden).
 
-Se [Teknisk dokumentation](modell.md) för modell och parametrar.
+Se [Teknisk dokumentation](modell.md) för modell och parametrar samt [Regelhantering](rules/README.md) för regel- och manifestkontroller.
 
 ## Licens
 
