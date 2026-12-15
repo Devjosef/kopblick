@@ -1,0 +1,306 @@
+{
+  "schema_version": 2,
+  "id": "se-2026",
+  "country": "SE",
+  "effective_from": "2026-04-01",
+  "last_verified": "2026-11-20",
+  "amended_through": "SFS 2026:1028 (2026-11-20; definitionella ändringar i 2 § och 11 §; inga numeriska ändringar)",
+
+  "review_policy": {
+    "manual_review_required": true,
+    "automatic_rule_interpretation": false,
+    "review_triggers": [
+      "ändring_av_källans_innehållshash",
+      "lagändring",
+      "årlig_uppdatering_av_skatteparametrar",
+      "ändring_i_motorlogik"
+    ],
+    "statuses": [
+      "verifierad",
+      "approximerad",
+      "overifierad",
+      "ersatt"
+    ],
+    "policy": "Källor hämtas och versioneras automatiskt. Ändringar i regeltext, tolkning eller tillämplighet granskas manuellt innan en ny regelversion godkänns."
+  },
+
+  "sources": [
+    {
+      "id": "lag-2026-226",
+      "name": "Lag (2026:226) om begränsning av bostadskrediter",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-2026226-om-begransning-av-bostadskrediter_sfs-2026-226/",
+      "effective_from": "2026-04-01",
+      "snapshot": {
+        "path": "sources/sfs-2026-226/2026-11-20.html",
+        "retrieved_at": "2026-11-20T00:00:00Z",
+        "content_sha256": "95346a38ef91dfc0f72fc7adb0feea87411bdd970287193ae004ecd6d20f27d5"
+      }
+    },
+    {
+      "id": "sfs-2026-1028",
+      "name": "SFS 2026:1028 – ändring i lag (2026:226) om begränsning av bostadskrediter",
+      "url": "https://svenskforfattningssamling.se/doc/20261028.html",
+      "effective_from": "2026-11-20",
+      "snapshot": {
+        "path": "sources/sfs-2026-1028/2026-11-20.html",
+        "retrieved_at": "2026-11-20T00:00:00Z",
+        "content_sha256": "473e96d32158b981ea8a21f707fc3a7adeb134597b2abbf231a271f5d5c49281"
+      }
+    },
+    {
+      "id": "skv-belopp-och-procent-2026",
+      "name": "Skatteverket – Belopp och procent 2026",
+      "url": "https://www.skatteverket.se/privat/skatter/beloppochprocent/2026/beloppochprocent2026kortversion.4.1522bf3f19aea8075ba89.html",
+      "effective_from": "2026-01-01",
+      "snapshot": {
+        "path": "sources/skv-belopp-och-procent-2026/2026-11-20.html",
+        "retrieved_at": "2026-11-20T00:00:00Z",
+        "content_sha256": "2e41e3113b258420488330b7dc5ceb6da616764b0e209b5912add240db591727"
+      }
+    },
+    {
+      "id": "skv-ranteavdrag-2026",
+      "name": "Skatteverket – Avdrag för ränteutgifter (inkomstår 2026)",
+      "url": "https://www.skatteverket.se/privat/deklaration/avdragforprivatpersoner/avdragforranteutgifter.106.1b39a64a1919eabb488b87.html",
+      "effective_from": "2026-01-01",
+      "snapshot": {
+        "path": "sources/skv-ranteavdrag-2026/2026-11-20.html",
+        "retrieved_at": "2026-11-20T00:00:00Z",
+        "content_sha256": "b02eee0130bddd154358f19605c3893c21e39cda8c0d3cc142e54ce617d42c31"
+      }
+    },
+    {
+      "id": "scb-kommunalskatt-2026",
+      "name": "SCB – Genomsnittlig kommunalskatt 2026",
+      "url": "https://www.scb.se/hitta-statistik/statistik-efter-amne/offentlig-ekonomi/finanser-for-den-kommunala-sektorn/kommunalskatterna/pong/statistiknyhet/kommunalskatterna-2026/",
+      "effective_from": "2026-01-01",
+      "snapshot": {
+        "path": "sources/scb-kommunalskatt-2026/2026-11-20.html",
+        "retrieved_at": "2026-11-20T00:00:00Z",
+        "content_sha256": "31418e2627693c9e2f3373f6897e3239997cdd781f90efe9318f9ec94dacfb4c"
+      }
+    }
+  ],
+
+  "statutory_rules": {
+    "bolånetak_forvarv": {
+      "value": 0.90,
+      "status": "verifierad",
+      "implementation_status": "verifierad",
+      "source": "lag-2026-226-4",
+      "note": "Belåningsgraden får vara högst 90 procent när en bostadskredit lämnas."
+    },
+
+    "bolånetak_utökning": {
+      "value": 0.80,
+      "status": "verifierad",
+      "implementation_status": "ej_modellerad",
+      "source": "lag-2026-226-5",
+      "note": "Belåningsgraden får vara högst 80 procent när en befintlig bostadskredit utökas."
+    },
+
+    "minsta_kontantinsats": {
+      "value": 0.10,
+      "status": "härledd",
+      "implementation_status": "approximerad",
+      "source": "lag-2026-226-4",
+      "note": "En kontantinsats på 10 procent följer endast om bostadens värde motsvarar köpeskillingen och ingen annan säkerställd kredit ingår. Det är inte en självständig lagstadgad regel."
+    },
+
+    "omvärdering": {
+      "minimum_interval_years": 5,
+      "status": "verifierad",
+      "implementation_status": "ej_modellerad",
+      "source": "lag-2026-226-13",
+      "exception": "Tidigare omvärdering får göras om bostadens marknadsvärde väsentligt förändras av andra skäl än den allmänna prisutvecklingen på bostäder.",
+      "note": "Motorn använder för närvarande köpeskillingen som värde vid förvärv och modellerar inte senare omvärderingar."
+    },
+
+    "amortering": {
+      "basis": "högsta_kreditbelopp",
+      "status": "verifierad",
+      "implementation_status": "approximerad",
+      "source": "lag-2026-226-7",
+      "basis_note": "Amorteringsbeloppet baseras på det totala kreditbeloppet när det var som högst efter den senaste värderingen. Vid förvärv är marknadsvärdet vid förvärvet relevant; senare omvärderingar kan ändra underlaget.",
+      "ltv_over_70": {
+        "minimum_annual_rate": 0.02
+      },
+      "ltv_over_50_up_to_70": {
+        "minimum_annual_rate": 0.01
+      },
+      "ltv_at_or_below_50": {
+        "minimum_annual_rate": 0.00
+      },
+      "skuld_till_inkomst_påslag": {
+        "active": false,
+        "note": "Lag (2026:226) innehåller inget aktivt skuld-till-inkomst-påslag."
+      },
+      "undantag": [
+        {
+          "paragraph": "8 §",
+          "rule": "Alternativ amorteringsregel för en utökad bostadskredit i vissa äldre fall.",
+          "modeled": false
+        },
+        {
+          "paragraph": "9 §",
+          "rule": "Kreditgivaren får medge tillfällig avstängning av amortering om det finns särskilda skäl under kreditens löptid.",
+          "modeled": false
+        },
+        {
+          "paragraph": "10 §",
+          "rule": "Kreditgivaren får medge att krediten inte amorteras i högst fem år från tillträdet för en nyproducerad bostad, om kredittagaren är den som först förvärvat bostaden.",
+          "modeled": true,
+          "implementation_note": "Motorn kräver att användaren anger att undantaget har beviljats av kreditgivaren. Det är inte automatiskt."
+        },
+        {
+          "paragraph": "11 §",
+          "rule": "Kreditgivaren får medge att vissa konsumentkrediter enligt 8 kap. 8 § konsumentkreditlagen inte amorteras.",
+          "modeled": false
+        }
+      ]
+    },
+
+    "skatt_2026": {
+      "status": "verifierad",
+      "source": "skv-belopp-och-procent-2026",
+
+      "statlig_skatt": {
+        "rate": 0.20,
+        "brytpunkt_under_66_yearly": 660400.0,
+        "brytpunkt_over_66_yearly": 760500.0,
+        "skiktgräns_yearly": 643000.0,
+        "brytpunkt_note": "Brytpunkten gäller inkomst före grundavdrag. Motorn använder bruttoinkomst som förenkling.",
+        "skiktgräns_note": "Skiktgränsen gäller beskattningsbar inkomst, inte bruttoinkomst. Att tillämpa den på bruttoinkomst är en konservativ förenkling."
+      },
+
+      "prisbasbelopp": {
+        "value": 59200.0,
+        "year": 2026,
+        "status": "verifierad"
+      },
+
+      "kommunalskatt": {
+        "average_reference": 0.3238,
+        "status": "verifierad_som_referens",
+        "implementation_status": "approximerad",
+        "source": "scb-kommunalskatt-2026",
+        "note": "Motorn använder ett konfigurerbart snittvärde. Kommunspecifik kommunalskatt modelleras inte."
+      },
+
+      "grundavdrag": {
+        "modeled": true,
+        "status": "verifierad_som_regel",
+        "implementation_status": "approximerad",
+        "scope": "Ordinarie grundavdrag för låntagare under 66 år",
+        "income_basis": "Årlig bruttolön används som approximation av fastställd förvärvsinkomst",
+        "rounding": "FFI avrundas nedåt till hela 100-kronorsbelopp. Grundavdraget avrundas uppåt till hela 100-kronorsbelopp.",
+        "not_modeled": [
+          "Förhöjt grundavdrag för låntagare som fyllt 66 år",
+          "Allmänna avdrag",
+          "Reducerat grundavdrag vid delår i Sverige"
+        ]
+      },
+
+      "jobbskatteavdrag": {
+        "modeled": true,
+        "status": "verifierad_som_regel",
+        "implementation_status": "approximerad",
+        "scope": "Låntagare under 66 år",
+        "basis": "2026 års konstruktion baserad på prisbasbelopp, arbetsinkomst, grundavdrag och kommunal skattesats",
+        "not_modeled": [
+          "Jobbskatteavdrag för låntagare som fyllt 66 år"
+        ]
+      }
+    },
+
+    "ränteavdrag_2026": {
+      "status": "verifierad_som_regel",
+      "implementation_status": "approximerad",
+      "source": "skv-ranteavdrag-2026",
+
+      "eligibility": {
+        "secured_loan_required": true,
+        "ltv_condition_required": true,
+        "modeled": false,
+        "note": "Motorn avgör ännu inte om ett specifikt lån uppfyller kraven för ränteavdrag."
+      },
+
+      "underskott_av_kapital": {
+        "basis": "Ränteutgift minus kapitalinkomst, med nedre gräns noll",
+        "threshold_per_person_yearly": 100000.0,
+        "rate_up_to_threshold": 0.30,
+        "rate_above_threshold": 0.21
+      },
+
+      "skattereduktion": {
+        "modeled": true,
+        "rule": "Skattereduktionen kan inte överstiga den inkomstskatt som annars skulle erläggas.",
+        "implementation": "Motorn begränsar avdraget till låntagarens modellerade inkomstskatt.",
+        "caveat": "Detaljerad samspel med andra kapitalinkomster, kapitalförluster och skattereduktioner modelleras inte."
+      },
+
+      "modeling_caveats": [
+        "Motorn antar proportionell fördelning av bolåneräntan mellan låntagare.",
+        "Fördelning eller omfördelning av ränta mellan medlåntagare i deklarationen modelleras inte.",
+        "Alla kapitalinkomst- och kapitalförlustsituationer modelleras inte."
+      ]
+    }
+  },
+
+  "implementation_status": {
+    "bolånetak_forvarv": "verifierad",
+    "bolånetak_utökning": "ej_modellerad",
+    "omvärdering": "ej_modellerad",
+    "amortering": "approximerad",
+    "grundavdrag": "approximerad",
+    "jobbskatteavdrag": "approximerad",
+    "ränteavdrag": "approximerad",
+    "kommunalskatt": "approximerad"
+  },
+
+  "model_defaults": {
+    "verified": false,
+    "note": "Inget av nedanstående är lagstadgat eller hämtat från källorna ovan. KALP-nivåer är platshållare; driftandel, förnyelseandel, räntechockparametrar och tomträttsfaktorer är okalibrerade modellantaganden.",
+
+    "kommunalskatt": 0.3238,
+    "kommunalskatt_note": "Satt till SCB:s referenssnitt för 2026. Kommunspecifik skatt modelleras inte.",
+
+    "default_drift_ratio": 0.40,
+    "default_loan_renewal_rate": 0.35,
+
+    "kalp_adult_base": 11500.0,
+    "kalp_adult_additional": 8500.0,
+    "kalp_child": 3800.0,
+
+    "simulations": 10000,
+    "max_simulations": 1000000,
+    "parallel_threshold": 50000,
+
+    "rate_shock_mean_add": 0.01,
+    "rate_shock_std": 0.015,
+
+    "drift_inflation_min": 1.0,
+    "drift_inflation_max": 1.08,
+
+    "rate_stress_absolute_add": 0.04,
+    "rate_stress_floor": 0.08,
+
+    "tomtratt_stress_factor": 1.35,
+    "tomtratt_normal_factor": 1.15,
+
+    "renovation_cost_per_sqm_at_full_risk": 5000.0,
+    "commercial_revenue_risk_reduction": 0.05,
+    "rental_apartment_risk_reduction": 0.10
+  },
+
+  "validation": {
+    "required_before_user_facing_release": [
+      "enhetstester för lagstadgade gränsvärden",
+      "gyllene testfall för skatt, amortering och ränteavdrag",
+      "egenskapsbaserade tester",
+      "determinismtest över trådantal",
+      "prestandatest",
+      "manuell juridisk granskning"
+    ]
+  }
+}
