@@ -2,6 +2,8 @@
 
 Detta dokument beskriver hur ändringar i regelverk, skattenivåer (t.ex. Skatteverket), amorteringsregler, ränte- eller KALP-antaganden och föreningsekonomiska parametrar ska hanteras i **Köpblick**.
 
+> **KORSREFERA ALLTID** mot officiella primärkällor och granskat underlag innan nya värden eller antaganden förs in i regler, motor eller tester.
+
 ## Skyddsnät mot tyst drift
 
 - **Käll- och regelbevakning (`scripts/check_sources.py` + `rules/sources.manifest.json`):** Beräknar SHA-256-hashar för `rules/se-2026.json` och filer under `rules/sources/`. Körs i CI (`.github/workflows/ci.yml`) som en spärr som stoppar flödet om källunderlaget eller regelfilen ändrats utan att manifestet medvetet uppdaterats efter granskning.
@@ -10,7 +12,7 @@ Detta dokument beskriver hur ändringar i regelverk, skattenivåer (t.ex. Skatte
 
 ## Arbetsflöde i sex steg
 
-1. **Fånga lag- eller regeländring:** Dokumentera vad som ändrats, källa/underlag (under `rules/sources/`), när regeln börjar gälla och vilka fält i simuleringsmodellen som påverkas.
+1. **Fånga lag- eller regeländring:** Dokumentera vad som ändrats, källa/underlag (under `rules/sources/`), när regeln börjar gälla och vilka fält i simuleringsmodellen som påverkas. KORSREFERA ALLTID uppgifterna mot officiella källor innan nästa steg.
 2. **Uppdatera versionshanterad regelkonfiguration:** Lägg in ändringen i en spårbar konfigurationsfil eller ett versionshanterat regelpaket under `rules/` (t.ex. `rules/se-2026.json`) i stället för att sprida ut konstanter i koden.
 3. **Granska och uppdatera tester:** Justera och lägg till testfall i `test/` (t.ex. `test/test_rules_2026.py`) för gränsvärden, risknivåer och beräkningsutfall så att både nya och gamla antaganden är tydliga.
 4. **Uppdatera källmanifest och validera i CI:** Kör `python3 scripts/check_sources.py --update` efter granskning så manifestet speglar godkänt läge, och verifiera med `python3 scripts/check_sources.py` samt `PYTHONPATH=build pytest` i CI innan sammanslagning.
