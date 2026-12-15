@@ -1,2 +1,4 @@
 static/**/*.html linguist-vendored
 rules/sources/**/*.html linguist-vendored
+rules/sources/** linguist-vendored
+static/index.html linguist-vendored
