@@ -3,6 +3,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import logging
 import math
+import os
 from pathlib import Path
 import sqlite3
 from typing import Any, Mapping
@@ -44,72 +45,113 @@ _BOOLEAN_COLUMNS = {
 }
 
 
-def initialize_database() -> None:
+def _get_remote_config() -> tuple[str, str]:
+    url = (
+        os.getenv("ANALYTICS_DB_URL", "").strip()
+        or os.getenv("TURSO_DATABASE_URL", "").strip()
+    )
+    token = (
+        os.getenv("ANALYTICS_DB_AUTH_TOKEN", "").strip()
+        or os.getenv("TURSO_AUTH_TOKEN", "").strip()
+    )
+    return url, token
+
+
+def _open_connection() -> Any:
+    remote_url, remote_token = _get_remote_config()
+    if remote_url:
+        try:
+            import libsql  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise RuntimeError(
+                "ANALYTICS_DB_URL is set, but the 'libsql' package is not installed."
+            ) from exc
+        if remote_token:
+            return libsql.connect(database=remote_url, auth_token=remote_token)
+        return libsql.connect(database=remote_url)
+
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with closing(
-        sqlite3.connect(DATABASE_PATH, timeout=BUSY_TIMEOUT / 1000)
-    ) as connection:
-        with connection:
-            connection.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT}")
-            connection.execute("PRAGMA journal_mode = WAL")
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS analytics_events (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    timestamp TEXT NOT NULL,
-                    price REAL NOT NULL,
-                    down_payment REAL NOT NULL,
-                    monthly_fee REAL NOT NULL,
-                    monthly_gross_income REAL NOT NULL,
-                    current_interest REAL NOT NULL,
-                    apartment_sqm REAL NOT NULL,
-                    building_year INTEGER,
-                    association_debt_per_sqm REAL NOT NULL,
-                    is_tomtratt BOOLEAN NOT NULL CHECK (is_tomtratt IN (0, 1)),
-                    has_commercial_revenue BOOLEAN NOT NULL
-                        CHECK (has_commercial_revenue IN (0, 1)),
-                    has_rental_apartments BOOLEAN NOT NULL
-                        CHECK (has_rental_apartments IN (0, 1)),
-                    risk_level TEXT NOT NULL
-                        CHECK (risk_level IN ('Low', 'Medium', 'High', 'Critical')),
-                    monthly_cost_base REAL NOT NULL,
-                    p95_cost REAL NOT NULL,
-                    probability_safe REAL NOT NULL,
-                    max_possible_cost REAL NOT NULL,
-                    necessity_degree REAL NOT NULL
-                )
-                """
-            )
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS monthly_analytics_summary (
-                    year_month TEXT NOT NULL,
-                    risk_level TEXT NOT NULL,
-                    event_count INTEGER NOT NULL,
-                    avg_price REAL NOT NULL,
-                    avg_monthly_fee REAL NOT NULL,
-                    avg_monthly_cost_base REAL NOT NULL,
-                    avg_p95_cost REAL NOT NULL,
-                    avg_probability_safe REAL NOT NULL,
-                    PRIMARY KEY (year_month, risk_level)
-                )
-                """
-            )
-            connection.execute(
-                "CREATE INDEX IF NOT EXISTS idx_analytics_timestamp "
-                "ON analytics_events(timestamp)"
-            )
-            connection.execute(
-                "CREATE INDEX IF NOT EXISTS idx_analytics_risk_level "
-                "ON analytics_events(risk_level)"
-            )
-            connection.execute(
-                "CREATE INDEX IF NOT EXISTS idx_analytics_building_year "
-                "ON analytics_events(building_year)"
-            )
+    connection = sqlite3.connect(DATABASE_PATH, timeout=BUSY_TIMEOUT / 1000)
+    connection.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT}")
+    connection.execute("PRAGMA journal_mode = WAL")
+    return connection
 
 
-def _rollup_expired_events(connection: sqlite3.Connection, cutoff: str) -> None:
+def _apply_schema(connection: Any, is_remote: bool) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS analytics_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp TEXT NOT NULL,
+            price REAL NOT NULL,
+            down_payment REAL NOT NULL,
+            monthly_fee REAL NOT NULL,
+            monthly_gross_income REAL NOT NULL,
+            current_interest REAL NOT NULL,
+            apartment_sqm REAL NOT NULL,
+            building_year INTEGER,
+            association_debt_per_sqm REAL NOT NULL,
+            is_tomtratt BOOLEAN NOT NULL CHECK (is_tomtratt IN (0, 1)),
+            has_commercial_revenue BOOLEAN NOT NULL
+                CHECK (has_commercial_revenue IN (0, 1)),
+            has_rental_apartments BOOLEAN NOT NULL
+                CHECK (has_rental_apartments IN (0, 1)),
+            risk_level TEXT NOT NULL
+                CHECK (risk_level IN ('Low', 'Medium', 'High', 'Critical')),
+            monthly_cost_base REAL NOT NULL,
+            p95_cost REAL NOT NULL,
+            probability_safe REAL NOT NULL,
+            max_possible_cost REAL NOT NULL,
+            necessity_degree REAL NOT NULL
+        )
+        """
+    )
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS monthly_analytics_summary (
+            year_month TEXT NOT NULL,
+            risk_level TEXT NOT NULL,
+            event_count INTEGER NOT NULL,
+            avg_price REAL NOT NULL,
+            avg_monthly_fee REAL NOT NULL,
+            avg_monthly_cost_base REAL NOT NULL,
+            avg_p95_cost REAL NOT NULL,
+            avg_probability_safe REAL NOT NULL,
+            PRIMARY KEY (year_month, risk_level)
+        )
+        """
+    )
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS analytics_maintenance (
+            task TEXT PRIMARY KEY,
+            last_run_month TEXT NOT NULL
+        )
+        """
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_analytics_timestamp "
+        "ON analytics_events(timestamp)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_analytics_risk_level "
+        "ON analytics_events(risk_level)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_analytics_building_year "
+        "ON analytics_events(building_year)"
+    )
+    if not is_remote:
+        connection.commit()
+
+
+def initialize_database() -> None:
+    remote_url, _ = _get_remote_config()
+    with closing(_open_connection()) as connection:
+        _apply_schema(connection, is_remote=bool(remote_url))
+
+
+def _rollup_expired_events(connection: Any, cutoff: str) -> None:
     connection.execute(
         """
         INSERT INTO monthly_analytics_summary (
@@ -166,6 +208,8 @@ def cleanup_old_analytics() -> int:
     now = datetime.now(timezone.utc)
     month_key = now.strftime("%Y-%m")
     cutoff = (now - timedelta(days=90)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    remote_url, _ = _get_remote_config()
+    is_remote = bool(remote_url)
 
     boundary_checks = []
     for field, (minimum, maximum) in BOUNDARIES.items():
@@ -186,20 +230,10 @@ def cleanup_old_analytics() -> int:
     for minimum, maximum in BOUNDARIES.values():
         invalid_params.extend((minimum, maximum))
 
-    with closing(
-        sqlite3.connect(DATABASE_PATH, timeout=BUSY_TIMEOUT / 1000)
-    ) as connection:
-        connection.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT}")
-        connection.execute("BEGIN IMMEDIATE")
+    with closing(_open_connection()) as connection:
+        if not is_remote:
+            connection.execute("BEGIN IMMEDIATE")
         try:
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS analytics_maintenance (
-                    task TEXT PRIMARY KEY,
-                    last_run_month TEXT NOT NULL
-                )
-                """
-            )
             completed_month = connection.execute(
                 "SELECT last_run_month FROM analytics_maintenance "
                 "WHERE task = 'analytics_cleanup'"
@@ -216,7 +250,7 @@ def cleanup_old_analytics() -> int:
                 f"DELETE FROM analytics_events WHERE {invalid_predicate}",
                 invalid_params,
             )
-            deleted_count = expired_cursor.rowcount + invalid_cursor.rowcount
+            deleted_count = (expired_cursor.rowcount or 0) + (invalid_cursor.rowcount or 0)
             connection.execute(
                 "INSERT INTO analytics_maintenance (task, last_run_month) "
                 "VALUES ('analytics_cleanup', ?) "
@@ -242,6 +276,11 @@ def schedule_analytics_cleanup() -> None:
         _writer.submit(_run_scheduled_analytics_cleanup)
     except RuntimeError:
         logger.exception("Unable to queue scheduled analytics cleanup")
+
+
+def flush_analytics_writer(timeout: float | None = None) -> None:
+    done_future = _writer.submit(lambda: None)
+    done_future.result(timeout=timeout)
 
 
 def shutdown_analytics_writer() -> None:
@@ -311,16 +350,13 @@ def _write_event(event: Mapping[str, Any]) -> None:
         placeholders = ", ".join("?" for _ in columns)
         column_names = ", ".join(columns)
         values = tuple(event[column] for column in columns)
-        with closing(
-            sqlite3.connect(DATABASE_PATH, timeout=BUSY_TIMEOUT / 1000)
-        ) as connection:
-            with connection:
-                connection.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT}")
-                connection.execute(
-                    f"INSERT INTO analytics_events ({column_names}) "
-                    f"VALUES ({placeholders})",
-                    values,
-                )
+        with closing(_open_connection()) as connection:
+            connection.execute(
+                f"INSERT INTO analytics_events ({column_names}) "
+                f"VALUES ({placeholders})",
+                values,
+            )
+            connection.commit()
     except Exception:
         logger.exception("Failed to persist anonymized analytics event")
 
