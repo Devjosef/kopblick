@@ -43,9 +43,7 @@ docker stop kopblick-test
 ```
 ## Telemetri och integritet
 
-Inga personuppgifter (namn, e-post, IP-adress, användar-ID eller inloggning) samlas in. Avidentifierade simuleringsparametrar och utfall lagras som standard lokalt i `analytics.db` (SQLite) och kan även konfigureras mot en extern SQLite/libSQL-databas via miljövariabler (`ANALYTICS_DB_URL` och `ANALYTICS_DB_AUTH_TOKEN`, med `TURSO_DATABASE_URL` och `TURSO_AUTH_TOKEN` som reservnamn) när beständig lagring önskas oberoende av lokal containerfilsystem. Data aggregeras löpande/månatligen till `monthly_analytics_summary` och rensas (äldre än 90 dagar eller utanför gränsvärden).
-
-Se [Teknisk dokumentation](modell.md) för modell och parametrar samt [Regelhantering](rules/README.md) för regel- och manifestkontroller.
+Köpblick kräver inga konton och sparar inga personuppgifter: ingen IP-adress, inget användar-ID och inga cookies. Avidentifierade simuleringsparametrar och utfall kan sparas lokalt i SQLite (`analytics.db`) eller i en extern SQLite/libSQL-databas (konfigurerbar via miljövariabler, t.ex. för Turso) för aggregerad drift- och simuleringsstatistik och rensas löpande efter 90 dagar.
 
 ## Licens
 
